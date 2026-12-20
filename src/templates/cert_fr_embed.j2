@@ -1,0 +1,8 @@
+{% if description -%}
+{{ description }}
+
+{% endif -%}
+**:file_folder: Type:** {{ type }}
+{%- if reference %}
+**:bookmark: Reference:** {{ reference }}
+{%- endif %}
