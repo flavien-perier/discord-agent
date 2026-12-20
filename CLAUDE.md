@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Discord bot that watches the [bonjour-la-fuite](https://bonjourlafuite.eu.org/) data breach registry and posts an embed to a Discord webhook for each newly published leak. It only sends webhook requests; there is no Discord gateway connection or bot token.
+Discord bot that watches the [bonjour-la-fuite](https://bonjourlafuite.eu.org/) data breach registry and RSS feeds (currently [CERT-FR](https://cert.cyber.gouv.fr/feed/)), and posts an embed to a Discord webhook for each new publication. Each source has its own webhook. It only sends webhook requests; there is no Discord gateway connection or bot token.
 
 ## Commands
 
@@ -17,11 +17,17 @@ BONJOUR_LA_FUITE_WEBHOOK_URL=https://discord.com/api/webhooks/... POLL_INTERVAL=
 docker build -t discord-agent .
 ```
 
-`BONJOUR_LA_FUITE_WEBHOOK_URL` is required; `POLL_INTERVAL` is in seconds (default 3600).
+At least one of `BONJOUR_LA_FUITE_WEBHOOK_URL` and `CERT_FR_WEBHOOK_URL` is required; a source without a webhook is not started. `POLL_INTERVAL` is in seconds (default 3600).
+
+The Dockerfile declares every variable with an example value. `EXAMPLE_WEBHOOK_URL` in `main.py` must stay identical to it, because that value is treated as unset.
 
 There are no tests and no linter configuration.
 
 ## Architecture
+
+`main.py` starts one independent polling loop per configured source.
+
+### bonjour-la-fuite
 
 Leaks are detected from the registry's git history, not by scraping the website. `fetcher.py` calls the GitLab API of the `aeris/bonjour-la-fuite` project on framagit.org, where each leak is a YAML file under `leaks/`.
 
@@ -34,7 +40,17 @@ Each poll cycle in `monitor.py`:
 
 To expose a new YAML field, update the `Leak` dataclass, `parse_leak`, the `template.render` call in `format_notification`, and the template.
 
+### RSS feeds
+
+`rss.py` is generic (RSS 2.0 only, not Atom): it parses the feed into `FeedItem`s and notifies items whose `guid` has not been seen since startup. A changed item with a known `guid` (CERT-FR's `[MàJ]` updates) does not notify, like edits to a leak file.
+
+To add a feed, append an `RssSource` to `RSS_SOURCES` in `main.py`, with a formatter in `formatter.py` and its template, then declare its variable in the Dockerfile and README.
+
 ### State and failure behavior
+
+State is only in memory for every source. For RSS, a failed initial fetch is retried at the next cycle, and an item is marked as seen before it is sent, so it is never sent twice. `notifier.py` retries rate-limited (429) posts; other failed posts are only logged.
+
+For bonjour-la-fuite:
 
 - `last_seen_sha` lives only in memory and starts at the current HEAD, so leaks published while the bot is down are never notified, and nothing is sent at startup.
 - The initial commit fetch is outside the `try`: if it fails, the process exits and relies on the container's restart policy.

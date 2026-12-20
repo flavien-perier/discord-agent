@@ -4,12 +4,18 @@
 
 # Discord Agent
 
-Discord bot that monitors the [bonjour-la-fuite](https://bonjourlafuite.eu.org/) data breach registry and sends webhook notifications when new leaks are published.
+Discord bot that sends webhook notifications when something new is published on:
+
+- the [bonjour-la-fuite](https://bonjourlafuite.eu.org/) data breach registry
+- the [CERT-FR](https://cert.cyber.gouv.fr/) feed (alerts, advisories, news...)
 
 ## Env variables
 
-- BONJOUR_LA_FUITE_WEBHOOK_URL: Discord channel webhook URL (required)
+- BONJOUR_LA_FUITE_WEBHOOK_URL: Discord channel webhook URL for bonjour-la-fuite leaks
+- CERT_FR_WEBHOOK_URL: Discord channel webhook URL for CERT-FR publications
 - POLL_INTERVAL: Polling interval in seconds (default: 3600)
+
+At least one webhook URL is required. A source whose webhook URL is missing, or left at the example value `https://discord.com/api/webhooks/...`, is disabled.
 
 ## Docker-compose example
 
@@ -20,4 +26,5 @@ discord-agent:
   restart: always
   environment:
     BONJOUR_LA_FUITE_WEBHOOK_URL: https://discord.com/api/webhooks/...
+    CERT_FR_WEBHOOK_URL: https://discord.com/api/webhooks/...
 ```
