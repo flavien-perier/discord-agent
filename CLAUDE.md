@@ -9,10 +9,10 @@ Discord bot that watches the [bonjour-la-fuite](https://bonjourlafuite.eu.org/) 
 ## Commands
 
 ```sh
-pip install -r requirements.txt
+uv sync
 
 # Run from the repository root, as a module (src uses relative imports, so `python src/main.py` fails)
-BONJOUR_LA_FUITE_WEBHOOK_URL=https://discord.com/api/webhooks/... POLL_INTERVAL=60 python -m src.main
+BONJOUR_LA_FUITE_WEBHOOK_URL=https://discord.com/api/webhooks/... POLL_INTERVAL=60 uv run python -m src.main
 
 docker build -t discord-agent .
 ```

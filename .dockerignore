@@ -2,3 +2,5 @@
 .github
 .gitignore
 README.md
+.venv
+**/__pycache__

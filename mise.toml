@@ -1,14 +1,15 @@
 [tools]
 python = "3.15"
+uv = "latest"
 
 [tasks.install]
 description = "Install dependencies"
-run = "pip install -q -r requirements.txt"
+run = "uv sync"
 
 [tasks.dev]
 depends = ["install"]
 description = "Start the bot (requires at least one *_WEBHOOK_URL variable)"
-run = "python -m src.main"
+run = "uv run python -m src.main"
 
 [tasks.build]
 description = "Build the Docker image"
